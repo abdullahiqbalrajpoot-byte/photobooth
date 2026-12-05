@@ -1,0 +1,25 @@
+{
+  "id": "4lvpmkazg686x",
+  "hostToken": "910537c2cee272873b125d3594b0e316",
+  "createdAt": "2026-12-05T23:18:51.050Z",
+  "updatedAt": "2026-12-05T23:19:09.859Z",
+  "leftPhotos": [
+    "/api/photos/4lvpmkazg686x/left_0_mxb1as2q081d.jpg",
+    "/api/photos/4lvpmkazg686x/left_1_mxb1atwu18b6.jpg",
+    "/api/photos/4lvpmkazg686x/left_2_mxb1avr585ed.jpg",
+    "/api/photos/4lvpmkazg686x/left_3_mxb1axle4125.jpg"
+  ],
+  "rightPhotos": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "leftCompleted": true,
+  "rightCompleted": false,
+  "friendJoined": true,
+  "friendJoinedAt": "2026-12-05T23:19:09.859Z",
+  "completedAt": null,
+  "leftCity": "",
+  "rightCity": ""
+}
