@@ -1,6 +1,66 @@
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { BoothSession, ParticipantSide } from '../types';
 
 const HOST_SESSIONS_KEY = 'otherhalf:hostSessions';
+
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const USE_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+let supabaseClient: SupabaseClient | null = null;
+function getSupabase(): SupabaseClient {
+  if (!supabaseClient) {
+    supabaseClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!);
+  }
+  return supabaseClient;
+}
+
+function generateSessionId(length = 13): string {
+  const alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  let out = '';
+  for (let i = 0; i < length; i++) {
+    out += alphabet[bytes[i] % alphabet.length];
+  }
+  return out;
+}
+
+interface SupabaseRow {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  left_photos: (string | null)[];
+  right_photos: (string | null)[];
+  left_completed: boolean;
+  right_completed: boolean;
+  friend_joined: boolean;
+  friend_joined_at: string | null;
+  completed_at: string | null;
+  left_city: string;
+  right_city: string;
+}
+
+function rowToSession(
+  row: SupabaseRow,
+  presence = { leftOnline: 0, rightOnline: 0 }
+): BoothSession {
+  return {
+    id: row.id,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    leftPhotos: Array.isArray(row.left_photos) ? row.left_photos : [null, null, null, null],
+    rightPhotos: Array.isArray(row.right_photos) ? row.right_photos : [null, null, null, null],
+    leftCompleted: Boolean(row.left_completed),
+    rightCompleted: Boolean(row.right_completed),
+    friendJoined: Boolean(row.friend_joined),
+    friendJoinedAt: row.friend_joined_at,
+    completedAt: row.completed_at,
+    leftCity: row.left_city || '',
+    rightCity: row.right_city || '',
+    presence,
+  };
+}
 
 function getOrCreateClientId(): string {
   const key = 'otherhalf:clientId';
@@ -44,7 +104,27 @@ export function hasLocalHostToken(sessionId: string): boolean {
   }
 }
 
-export async function createSession(leftCity = ''): Promise<{ session: BoothSession; hostToken: string }> {
+export async function createSession(
+  leftCity = ''
+): Promise<{ session: BoothSession; hostToken: string }> {
+  if (USE_SUPABASE) {
+    const sb = getSupabase();
+    const id = generateSessionId(13);
+    const hostToken = generateSessionId(20);
+    const { data, error } = await sb
+      .from('booth_sessions')
+      .insert({
+        id,
+        left_city: leftCity.slice(0, 32),
+      })
+      .select()
+      .single();
+    if (error || !data) {
+      throw new Error(error?.message || 'Could not create photobooth session.');
+    }
+    return { session: rowToSession(data as SupabaseRow), hostToken };
+  }
+
   const res = await fetch('/api/sessions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -58,6 +138,19 @@ export async function createSession(leftCity = ''): Promise<{ session: BoothSess
 }
 
 export async function fetchSession(sessionId: string): Promise<BoothSession> {
+  if (USE_SUPABASE) {
+    const sb = getSupabase();
+    const { data, error } = await sb
+      .from('booth_sessions')
+      .select('*')
+      .eq('id', sessionId)
+      .single();
+    if (error || !data) {
+      throw new Error('Session not found.');
+    }
+    return rowToSession(data as SupabaseRow);
+  }
+
   const res = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}`);
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -72,6 +165,30 @@ export async function joinSession(
   side: ParticipantSide,
   city = ''
 ): Promise<BoothSession> {
+  if (USE_SUPABASE) {
+    const sb = getSupabase();
+    const patch: Record<string, unknown> = {
+      updated_at: new Date().toISOString(),
+    };
+    if (side === 'right') {
+      patch.friend_joined = true;
+      patch.friend_joined_at = new Date().toISOString();
+    }
+    if (city.trim()) {
+      patch[side === 'left' ? 'left_city' : 'right_city'] = city.trim().slice(0, 32);
+    }
+    const { data, error } = await sb
+      .from('booth_sessions')
+      .update(patch)
+      .eq('id', sessionId)
+      .select()
+      .single();
+    if (error || !data) {
+      throw new Error(error?.message || 'Could not join session.');
+    }
+    return rowToSession(data as SupabaseRow);
+  }
+
   const res = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}/join`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -91,6 +208,43 @@ export async function uploadSlotPhoto(
   index: number,
   dataUrl: string | null
 ): Promise<BoothSession> {
+  if (USE_SUPABASE) {
+    const sb = getSupabase();
+    const current = await fetchSession(sessionId);
+    const nextLeft = [...current.leftPhotos];
+    const nextRight = [...current.rightPhotos];
+    if (side === 'left') nextLeft[index] = dataUrl;
+    else nextRight[index] = dataUrl;
+
+    const leftCompleted = nextLeft.every(Boolean);
+    const rightCompleted = nextRight.every(Boolean);
+    const bothCompleted = leftCompleted && rightCompleted;
+
+    const patch: Record<string, unknown> = {
+      updated_at: new Date().toISOString(),
+      left_photos: nextLeft,
+      right_photos: nextRight,
+      left_completed: leftCompleted,
+      right_completed: rightCompleted,
+      completed_at: bothCompleted ? current.completedAt || new Date().toISOString() : null,
+    };
+    if (side === 'right' && !current.friendJoined) {
+      patch.friend_joined = true;
+      patch.friend_joined_at = new Date().toISOString();
+    }
+
+    const { data, error } = await sb
+      .from('booth_sessions')
+      .update(patch)
+      .eq('id', sessionId)
+      .select()
+      .single();
+    if (error || !data) {
+      throw new Error(error?.message || 'Failed to upload photo.');
+    }
+    return rowToSession(data as SupabaseRow, current.presence);
+  }
+
   const res = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}/photos`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -108,6 +262,31 @@ export async function resetHalfPhotos(
   sessionId: string,
   side: ParticipantSide
 ): Promise<BoothSession> {
+  if (USE_SUPABASE) {
+    const sb = getSupabase();
+    const patch: Record<string, unknown> = {
+      updated_at: new Date().toISOString(),
+      completed_at: null,
+    };
+    if (side === 'left') {
+      patch.left_photos = [null, null, null, null];
+      patch.left_completed = false;
+    } else {
+      patch.right_photos = [null, null, null, null];
+      patch.right_completed = false;
+    }
+    const { data, error } = await sb
+      .from('booth_sessions')
+      .update(patch)
+      .eq('id', sessionId)
+      .select()
+      .single();
+    if (error || !data) {
+      throw new Error(error?.message || 'Failed to reset photos.');
+    }
+    return rowToSession(data as SupabaseRow);
+  }
+
   const res = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}/half/${side}`, {
     method: 'DELETE',
   });
@@ -129,6 +308,74 @@ export function connectSessionSocket(
   side: ParticipantSide,
   callbacks: SessionSocketCallbacks
 ): () => void {
+  if (USE_SUPABASE) {
+    const sb = getSupabase();
+    const clientId = getOrCreateClientId();
+    let latestRow: SupabaseRow | null = null;
+    let latestPresence = { leftOnline: 0, rightOnline: 0 };
+
+    const channel = sb.channel(`booth:${sessionId}`, {
+      config: { presence: { key: clientId } },
+    });
+
+    const emit = (eventName: string) => {
+      if (latestRow) {
+        callbacks.onSession(rowToSession(latestRow, latestPresence), eventName);
+      }
+    };
+
+    channel
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'booth_sessions',
+          filter: `id=eq.${sessionId}`,
+        },
+        (payload) => {
+          if (payload.new) {
+            latestRow = payload.new as SupabaseRow;
+            emit('session_updated');
+          }
+        }
+      )
+      .on('presence', { event: 'sync' }, () => {
+        const state = channel.presenceState<{ side: ParticipantSide }>();
+        let leftOnline = 0;
+        let rightOnline = 0;
+        for (const entries of Object.values(state)) {
+          for (const entry of entries) {
+            if (entry.side === 'left') leftOnline++;
+            if (entry.side === 'right') rightOnline++;
+          }
+        }
+        latestPresence = { leftOnline, rightOnline };
+        emit('presence_updated');
+      })
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          callbacks.onStatusChange?.(true);
+          await channel.track({ side });
+          const { data } = await sb
+            .from('booth_sessions')
+            .select('*')
+            .eq('id', sessionId)
+            .single();
+          if (data) {
+            latestRow = data as SupabaseRow;
+            emit('session_state');
+          }
+        } else if (status === 'CLOSED' || status === 'CHANNEL_ERROR') {
+          callbacks.onStatusChange?.(false);
+        }
+      });
+
+    return () => {
+      void sb.removeChannel(channel);
+    };
+  }
+
   let closedByCaller = false;
   let ws: WebSocket | null = null;
   let reconnectTimer: number | null = null;
