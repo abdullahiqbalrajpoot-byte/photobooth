@@ -3,8 +3,15 @@ import { BoothSession, ParticipantSide } from '../types';
 
 const HOST_SESSIONS_KEY = 'otherhalf:hostSessions';
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const DEFAULT_SUPABASE_URL = 'https://vogazraccmupyfzapltv.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_wqIiDO_wMc2RmbuM-gYwZA_Dgz1Hb4D';
+
+const SUPABASE_URL =
+  (import.meta.env.VITE_SUPABASE_URL as string | undefined) ||
+  (import.meta.env.PROD ? DEFAULT_SUPABASE_URL : undefined);
+const SUPABASE_ANON_KEY =
+  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ||
+  (import.meta.env.PROD ? DEFAULT_SUPABASE_ANON_KEY : undefined);
 const USE_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 let supabaseClient: SupabaseClient | null = null;

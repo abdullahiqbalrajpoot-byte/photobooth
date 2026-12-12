@@ -15,6 +15,10 @@ create table if not exists public.booth_sessions (
   right_city text not null default ''
 );
 
+-- Grant table access to Supabase anon/authenticated roles
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on table public.booth_sessions to anon, authenticated;
+
 -- Enable Row Level Security with capability-URL access (13-char random session IDs)
 alter table public.booth_sessions enable row level security;
 
