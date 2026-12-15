@@ -8,7 +8,7 @@ interface StarIconProps {
 
 export const StarIcon: React.FC<StarIconProps> = ({
   variant = 'filled',
-  size = 28,
+  size = 26,
   className = '',
 }) => {
   return (
@@ -20,10 +20,10 @@ export const StarIcon: React.FC<StarIconProps> = ({
       aria-hidden="true"
     >
       <path
-        d="M16 2.6l4.08 8.67 9.52 1.22-6.98 6.59 1.77 9.42L16 23.86 7.61 28.5l1.77-9.42-6.98-6.59 9.52-1.22z"
-        fill={variant === 'filled' ? '#111111' : 'none'}
-        stroke="#111111"
-        strokeWidth={variant === 'outline' ? 2.1 : 1}
+        d="M16 2.5L18.7 13.3L29.5 16L18.7 18.7L16 29.5L13.3 18.7L2.5 16L13.3 13.3Z"
+        fill={variant === 'filled' ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth={variant === 'outline' ? 1.8 : 1}
         strokeLinejoin="round"
       />
     </svg>

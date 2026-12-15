@@ -210,12 +210,14 @@ export async function renderFinalStripBlob(
   const cityLabel = [options?.leftCity?.trim(), options?.rightCity?.trim()]
     .filter(Boolean)
     .join('  ×  ');
-  if (cityLabel) {
-    ctx.fillStyle = 'rgba(17, 17, 17, 0.45)';
-    ctx.font = '600 16px "Space Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(`other half  ·  ${cityLabel.toUpperCase()}`, width / 2, height - 13);
-  }
+  ctx.fillStyle = 'rgba(17, 17, 17, 0.42)';
+  ctx.font = '500 14px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(
+    cityLabel ? `HALFLIGHT  ·  ${cityLabel.toUpperCase()}` : 'HALFLIGHT  ·  35MM DUO PRINT',
+    width / 2,
+    height - 13
+  );
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(

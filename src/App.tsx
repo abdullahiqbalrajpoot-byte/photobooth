@@ -510,7 +510,10 @@ export const App: React.FC = () => {
     return (
       <main className="editorial-stage">
         <section className="editorial-col editorial-left">
-          <div className="eyebrow">other half</div>
+          <div className="eyebrow">
+            <span className="eyebrow-dot" />
+            <span>halflight · 35mm</span>
+          </div>
           <StarIcon variant="outline" size={28} className="editorial-star is-waiting" />
           <h1 className="editorial-headline">
             <span>LOADING</span>
@@ -543,7 +546,10 @@ export const App: React.FC = () => {
     return (
       <main className="editorial-stage">
         <section className="editorial-col editorial-left">
-          <div className="eyebrow">other half</div>
+          <div className="eyebrow">
+            <span className="eyebrow-dot" />
+            <span>halflight · 35mm</span>
+          </div>
           <StarIcon variant="outline" size={28} className="editorial-star" />
           <h1 className="editorial-headline">
             <span>BOOTH NOT</span>
@@ -609,7 +615,10 @@ export const App: React.FC = () => {
         {hiddenFileInput}
         <main className="editorial-stage">
           <section className="editorial-col editorial-left">
-            <div className="eyebrow">other half</div>
+            <div className="eyebrow">
+            <span className="eyebrow-dot" />
+            <span>halflight · 35mm</span>
+          </div>
             <StarIcon variant="filled" size={28} className="editorial-star" />
             <h1 className="editorial-headline">
               <span>4 POSES</span>
@@ -723,7 +732,10 @@ export const App: React.FC = () => {
       <main className="editorial-stage">
         {/* LEFT COLUMN */}
         <section className="editorial-col editorial-left">
-          <div className="eyebrow">other half</div>
+          <div className="eyebrow">
+            <span className="eyebrow-dot" />
+            <span>halflight · 35mm</span>
+          </div>
 
           {isWaitingForFriend ? (
             <>

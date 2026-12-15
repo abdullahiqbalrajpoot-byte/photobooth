@@ -1,0 +1,25 @@
+{
+  "id": "7i99xxs10t1c7",
+  "hostToken": "1e2d37fed5da517e86ac2caabf4cb528",
+  "createdAt": "2026-12-15T18:34:19.663Z",
+  "updatedAt": "2026-12-15T18:34:20.031Z",
+  "leftPhotos": [
+    "/api/photos/7i99xxs10t1c7/left_0_mxp1j9cq6cf0.png",
+    "/api/photos/7i99xxs10t1c7/left_1_mxp1j9e22f1f.png",
+    "/api/photos/7i99xxs10t1c7/left_2_mxp1j9ey0fba.png",
+    "/api/photos/7i99xxs10t1c7/left_3_mxp1j9fk8de0.png"
+  ],
+  "rightPhotos": [
+    "/api/photos/7i99xxs10t1c7/right_0_mxp1j9gi170d.png",
+    "/api/photos/7i99xxs10t1c7/right_1_mxp1j9hl8240.png",
+    "/api/photos/7i99xxs10t1c7/right_2_mxp1j9ia3433.png",
+    "/api/photos/7i99xxs10t1c7/right_3_mxp1j9j04d06.png"
+  ],
+  "leftCompleted": true,
+  "rightCompleted": true,
+  "friendJoined": true,
+  "friendJoinedAt": "2026-12-15T18:34:19.939Z",
+  "completedAt": "2026-12-15T18:34:20.030Z",
+  "leftCity": "",
+  "rightCity": ""
+}

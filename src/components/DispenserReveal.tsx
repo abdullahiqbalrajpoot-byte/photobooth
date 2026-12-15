@@ -40,7 +40,7 @@ export const DispenserReveal: React.FC<DispenserRevealProps> = ({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `other-half-${session.id}.png`;
+      a.download = `halflight-${session.id}.png`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -60,19 +60,19 @@ export const DispenserReveal: React.FC<DispenserRevealProps> = ({
           leftCity: session.leftCity,
           rightCity: session.rightCity,
         });
-        const file = new File([blob], `other-half-${session.id}.png`, { type: 'image/png' });
+        const file = new File([blob], `halflight-${session.id}.png`, { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: 'other half — 4 poses, 1 song, 2 cities',
-            text: 'Our shared photobooth print is ready.',
+            title: 'halflight — 4 poses, 1 song, 2 cities',
+            text: 'Our shared darkroom print is ready.',
             files: [file],
             url: shareUrl,
           });
           return;
         }
         await navigator.share({
-          title: 'other half — 4 poses, 1 song, 2 cities',
-          text: 'Our shared photobooth print is ready.',
+          title: 'halflight — 4 poses, 1 song, 2 cities',
+          text: 'Our shared darkroom print is ready.',
           url: shareUrl,
         });
         return;
@@ -98,8 +98,11 @@ export const DispenserReveal: React.FC<DispenserRevealProps> = ({
     <main className="editorial-stage dispenser-stage">
       {/* Left editorial column */}
       <section className="editorial-col editorial-left">
-        <div className="eyebrow">other half</div>
-        <StarIcon variant="filled" size={28} className="editorial-star" />
+        <div className="eyebrow">
+          <span className="eyebrow-dot" />
+          <span>halflight · 35mm</span>
+        </div>
+        <StarIcon variant="filled" size={26} className="editorial-star" />
         <h1 className="editorial-headline">
           <span>4 POSES</span>
           <span>1 SONG</span>
@@ -144,7 +147,7 @@ export const DispenserReveal: React.FC<DispenserRevealProps> = ({
           <div className="dispenser-top-housing">
             <div className="dispenser-top-left-marks">
               <span className="dispenser-led" />
-              <span className="dispenser-brand-micro">other half</span>
+              <span className="dispenser-brand-micro">halflight</span>
             </div>
             <div className="dispenser-slot-slit" />
           </div>

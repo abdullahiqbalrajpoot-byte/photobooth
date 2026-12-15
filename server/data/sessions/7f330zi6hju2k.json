@@ -1,0 +1,25 @@
+{
+  "id": "7f330zi6hju2k",
+  "hostToken": "fba47e93bf332b30f174b94b4a0487bb",
+  "createdAt": "2026-12-15T18:33:49.147Z",
+  "updatedAt": "2026-12-15T18:33:49.184Z",
+  "leftPhotos": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "rightPhotos": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "leftCompleted": false,
+  "rightCompleted": false,
+  "friendJoined": false,
+  "friendJoinedAt": null,
+  "completedAt": null,
+  "leftCity": "",
+  "rightCity": ""
+}

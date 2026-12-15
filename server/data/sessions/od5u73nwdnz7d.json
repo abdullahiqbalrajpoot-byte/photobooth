@@ -1,0 +1,25 @@
+{
+  "id": "od5u73nwdnz7d",
+  "hostToken": "2dc9ac38e4bf55a92bdda360e9fc88de",
+  "createdAt": "2026-12-15T18:33:48.650Z",
+  "updatedAt": "2026-12-15T18:33:48.721Z",
+  "leftPhotos": [
+    "/api/photos/od5u73nwdnz7d/left_0_mxp1ilbva6c8.png",
+    "/api/photos/od5u73nwdnz7d/left_1_mxp1ilcg88df.png",
+    "/api/photos/od5u73nwdnz7d/left_2_mxp1ilcuc9d9.png",
+    "/api/photos/od5u73nwdnz7d/left_3_mxp1ildc082c.png"
+  ],
+  "rightPhotos": [
+    null,
+    null,
+    null,
+    null
+  ],
+  "leftCompleted": true,
+  "rightCompleted": false,
+  "friendJoined": false,
+  "friendJoinedAt": null,
+  "completedAt": null,
+  "leftCity": "Seoul",
+  "rightCity": ""
+}

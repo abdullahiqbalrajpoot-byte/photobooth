@@ -1,0 +1,25 @@
+{
+  "id": "pbdooza8s9t7p",
+  "hostToken": "c6663c88446d97c6484c8e850277c383",
+  "createdAt": "2026-12-15T18:33:48.519Z",
+  "updatedAt": "2026-12-15T18:33:48.970Z",
+  "leftPhotos": [
+    "/api/photos/pbdooza8s9t7p/left_0_mxp1il8p6682.png",
+    "/api/photos/pbdooza8s9t7p/left_1_mxp1il97bd03.png",
+    "/api/photos/pbdooza8s9t7p/left_2_mxp1il9qa04b.png",
+    "/api/photos/pbdooza8s9t7p/left_3_mxp1ilaa0ae8.png"
+  ],
+  "rightPhotos": [
+    "/api/photos/pbdooza8s9t7p/right_0_mxp1ilij2caa.png",
+    "/api/photos/pbdooza8s9t7p/right_1_mxp1iljc85a3.png",
+    "/api/photos/pbdooza8s9t7p/right_2_mxp1iljrb803.png",
+    "/api/photos/pbdooza8s9t7p/right_3_mxp1ilk8d0a6.png"
+  ],
+  "leftCompleted": true,
+  "rightCompleted": true,
+  "friendJoined": true,
+  "friendJoinedAt": "2026-12-15T18:33:48.728Z",
+  "completedAt": "2026-12-15T18:33:48.970Z",
+  "leftCity": "New York",
+  "rightCity": ""
+}
